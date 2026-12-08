@@ -244,3 +244,133 @@ BUILD FAILURE
 
 Регресс тест нь үндсэн кодыг засахаас өмнө
 алдааг дахин үүсгэж, I3 инвариант зөрчигдөж байгааг баталсан.
+
+### D2 — Алдааг засах
+
+Алдаа turnCrank() методод байсан. Сүүлийн бохийг
+гаргаж SOLD_OUT төлөвт шилжихэд hasCoin талбарын
+утгыг false болгох үйлдэл хийгдэхгүй байсан.
+
+hasCoin = false мөрийг if нөхцөлийн гадна байрлуулснаар
+бохь гаргах бүрд зоосны утга зөв шинэчлэгддэг болсон.
+
+### Засварын diff
+
+```diff
+diff --git a/src/main/java/mn/edu/must/sqat/GumballMachine.java b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+index f43ac6d..2426c01 100644
+--- a/src/main/java/mn/edu/must/sqat/GumballMachine.java
++++ b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+@@ -58,17 +58,19 @@ public class GumballMachine {
+ 
+     public boolean turnCrank() {
+         if (state != State.READY) return false;
++
+         gumballs--;
+         dispensed++;
++        hasCoin = false;
++
+         if (gumballs > 0) {
+-            hasCoin = false;
+             state = State.IDLE;
+         } else {
+             state = State.SOLD_OUT;
+         }
++
+         return true;
+     }
+-
+     public boolean refill(int n) {
+         if (n <= 0) return false;
+         gumballs += n;
+```
+
+### Засварын дараах model checker-ийн үр дүн
+
+| Үзүүлэлт | Засварын өмнө | Засварын дараа |
+|---|---:|---:|
+| Шалгасан дараалал | 4095 | 4095 |
+| Зөрчилтэй дараалал | 196 | 0 |
+| Зөрчилгүй дараалал | 3899 | 4095 |
+| Failures | 1 | 0 |
+
+BUILD SUCCESS
+
+Бүтэн гаралт: [checker-clean.txt](results/checker-clean.txt)
+
+### Эцсийн тестийн үр дүн
+
+| Үзүүлэлт | Үр дүн |
+|---|---:|
+| Шилжилтийн болон нэмэлт тест | 16 |
+| Регресс тест | 1 |
+| Model checker | 1 |
+| Tests run | 18 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+
+BUILD SUCCESS
+
+Бүтэн гаралт: [mvn-test-final.txt](results/mvn-test-final.txt)
+
+Регресс тест засварын өмнө амжилтгүй байсан бол
+засварын дараа амжилттай ажилласан.
+
+### Bounded model checker бүрэн баталгаа мөн үү?
+
+Гүн 5 хүртэл зөрчилгүй байгаа нь программ бүх нөхцөлд
+алдаагүй гэсэн бүрэн баталгаа биш юм.
+Учир нь зөвхөн сонгосон эхний утгууд, дөрвөн үйлдэл,
+таван алхам хүртэлх дарааллыг шалгасан.
+Үүнээс урт дараалал болон бусад оролтод алдаа гарах
+боломжийг үгүйсгэхгүй.
+
+## Дүгнэлт
+
+Энэхүү лабораторийн ажлаар бохь зарагч машины төлөвийн
+загварыг Mermaid ашиглан дүрсэлсэн.
+Загварт суурилсан тестээр 13 үндсэн шилжилтийг бүрэн
+хамруулж, нийт 16 тест амжилттай ажиллуулсан.
+Гэвч шилжилтийн 100 хувийн хамралт нь программ
+алдаагүй гэсэн баталгаа биш болохыг ойлгосон.
+Bounded model checker ашиглан 4095 дарааллыг шалгахад
+196 дараалалд инвариантын зөрчил илэрсэн.
+Хамгийн богино сөрөг жишээг регресс тест болгон
+бичиж, алдааг дахин үүсгэсэн.
+Алдааг зассаны дараа 4095 дараалал зөрчилгүй болж,
+нийт 18 тест амжилттай ажилласан.
+Загварт суурилсан тест нь тодорхой шилжилтийн
+үр дүнг шалгадаг бол model checker нь үйлдлийн
+дарааллууд дээр инвариант хадгалагдаж буй эсэхийг шалгадаг.
+TLA+ болон түүний TLC model checker нь энэ лабораторийн
+Хэсэг C-г илүү өргөжүүлж, системийн формал загварын
+боломжит төлөв, шилжилт, инвариантуудыг системтэй
+шалгах боломж олгодог.
+
+## Ажиллуулах заавар
+
+Java 17 болон түүнээс дээш хувилбар, Maven шаардлагатай.
+
+Бүх тестийг ажиллуулах:
+
+    mvn clean test
+
+Зөвхөн шилжилтийн болон регресс тест ажиллуулах:
+
+    mvn test -Dtest=GumballMachineTest
+
+Зөвхөн model checker ажиллуулах:
+
+    mvn test -Dtest=ExplorerTest
+
+## Нотолгооны файлууд
+
+| Файл | Агуулга |
+|---|---|
+| [mvn-test-B.txt](results/mvn-test-B.txt) | Шилжилтийн 16 тест |
+| [checker-bug.txt](results/checker-bug.txt) | Засварын өмнөх checker |
+| [mvn-test-regression-red.txt](results/mvn-test-regression-red.txt) | Алдаа илрүүлсэн регресс тест |
+| [checker-clean.txt](results/checker-clean.txt) | Засварын дараах checker |
+| [mvn-test-final.txt](results/mvn-test-final.txt) | Эцсийн 18 тест |
+
