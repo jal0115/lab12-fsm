@@ -15,7 +15,7 @@ Java HotSpot(TM) 64-Bit Server VM (build 23.0.1+11-39, mixed mode, sharing)
 ```
 ### Maven
 ```text
-[1mApache Maven 3.9.9[m
+Apache Maven 3.9.9
 Maven home: /usr/share/maven
 Java version: 23.0.1, vendor: Oracle Corporation, runtime: /usr/lib/jvm/jdk-23
 Default locale: en, platform encoding: UTF-8
@@ -80,3 +80,58 @@ I1: Бохины үлдэгдэл сөрөг байж болохгүй.
 I2: Бохь дууссан үед л SOLD_OUT төлөвт байна.
 
 I3: READY төлөвт байгаа үед л машин зоостой байна.
+
+## Хэсэг B — Шилжилтийн 100% хамралттай тест
+
+### Шилжилтийн хүснэгт
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| 1 | Эхлэл | Constructor | n > 0 | IDLE | initialIdle |
+| 2 | Эхлэл | Constructor | n == 0 | SOLD_OUT | initialSoldOut |
+| 3 | IDLE | insertCoin | - | READY | idleInsertCoin |
+| 4 | IDLE | ejectCoin | - | IDLE | idleEjectCoin |
+| 5 | IDLE | turnCrank | - | IDLE | idleTurnCrank |
+| 6 | IDLE | refill | n > 0 | IDLE | idleRefill |
+| 7 | READY | insertCoin | - | READY | readyInsertCoin |
+| 8 | READY | ejectCoin | - | IDLE | readyEjectCoin |
+| 9 | READY | turnCrank | gumballs > 1 | IDLE | readyTurnCrankMultiple |
+| 10 | READY | turnCrank | gumballs == 1 | SOLD_OUT | readyTurnCrankLast |
+| 11 | READY | refill | n > 0 | READY | readyRefill |
+| 12 | SOLD_OUT | insertCoin | - | SOLD_OUT | soldOutInsertCoin |
+| 13 | SOLD_OUT | ejectCoin | - | SOLD_OUT | soldOutEjectCoin |
+| 14 | SOLD_OUT | turnCrank | - | SOLD_OUT | soldOutTurnCrank |
+| 15 | SOLD_OUT | refill | n > 0 | IDLE | soldOutRefill |
+| 16 | Дурын төлөв | refill | n <= 0 | Өөрчлөлтгүй | invalidRefill |
+
+### Шилжилтийн хамралт
+
+- IDLE: 4/4
+- READY: 5/5
+- SOLD_OUT: 4/4
+- Эхлэлийн төлөв: 2/2
+- Буруу refill утга: 1 тест
+- Үндсэн шилжилтийн хамралт: 13/13 = 100%
+
+### Тестийн үр дүн
+
+| Үзүүлэлт | Үр дүн |
+|---|---:|
+| Tests run | 16 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+
+BUILD SUCCESS
+
+Тестийн бүтэн гаралт: [mvn-test-B.txt](results/mvn-test-B.txt)
+
+### Юуг баталсан, юуг баталж чадаагүй вэ?
+
+Бүх тест амжилттай болсон нь сонгосон оролтууд дээр
+13 шилжилт хүлээгдэж буй төлөв, буцаах утга болон
+бохины тоогоороо спецификацитай тохирч байгааг харуулсан.
+Гэхдээ шилжилтийн 100% хамралт нь бүх боломжит үйлдлийн
+дараалал болон инвариантууд зөв байгааг батлахгүй.
+Тухайлбал, эдгээр тестэд hasCoin талбарын утгыг
+тусгайлан шалгаагүй.
