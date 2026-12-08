@@ -142,4 +142,15 @@ class GumballMachineTest {
             check(m, state, count, 0);
         }
     }
+
+    @Test
+    void regressionLastGumballClearsCoin() {
+        GumballMachine m = new GumballMachine(1);
+
+        assertTrue(m.insertCoin());
+        assertTrue(m.turnCrank());
+
+        check(m, SOLD_OUT, 0, 1);
+        assertFalse(m.hasCoin());
+    }
 }
